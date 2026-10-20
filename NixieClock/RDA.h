@@ -25,7 +25,7 @@ struct rdaData { //буфер обмена радио
 boolean readRegRDA(uint8_t _reg)
 {
   if (wireRequestFrom(RDA_ADDR, _reg)) return 1; //запрашиваем чтение данных, если нет ответа то выходим
-  rda.highReg = wireRead(); //читаем старший байт
+  rda.highReg = wireReadByte(); //читаем старший байт
   rda.lowReg = wireReadEndByte(); //читаем младший байт
   return 0;
 }

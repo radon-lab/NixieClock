@@ -1,5 +1,5 @@
 /*
-  Arduino IDE 1.8.13 версия прошивки 2.3.1_005 бета от 31.08.26
+  Arduino IDE 1.8.13 версия прошивки 2.3.1_006 бета от 20.10.26
   Универсальная прошивка для различных проектов часов на ГРИ под 4/6 ламп
   Страница прошивки на форуме - https://community.alexgyver.ru/threads/chasy-na-gri-alternativnaja-proshivka.5843/
 
@@ -9,7 +9,7 @@
 
 
 //--------------Версия прошивки-------------
-#define FIRMWARE_VERSION "0.0.5"
+#define FIRMWARE_VERSION "0.0.6"
 
 //----------------Библиотеки----------------
 #include <util/delay.h>
@@ -597,7 +597,7 @@ void updateMemory(void) //обновить данные в памяти
 void checkRealTimeClock(void) //проверка модуля часов реального времени
 {
 #if DS3231_ENABLE
-  if (!rtcDisable32K()) return; //отключение вывода 32K
+  if (!rtcSetConfig()) return; //настройка конфигурации чипа
 #endif
 
 #if SQW_PORT_ENABLE

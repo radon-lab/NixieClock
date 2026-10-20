@@ -59,12 +59,12 @@ uint8_t rtcGetOSF(boolean mode) //проверка флага OSF
 
   uint8_t statReg = twi_read_byte(TWI_NACK); //прочитали регистр статуса
 
-  if (statReg & 0x80) { //проверяем установлен ли флаг OSF
+  if ((statReg & 0xF0) == 0x80) { //проверяем установлен ли флаг OSF
     rtc_status = RTC_BAT_LOW; //установили ошибку осцилятора модуля RTC
     if (mode) { //если нужно очистить флаг OSF
       if (twi_beginTransmission(RTC_ADDR)) return 1; //модуль RTC не отвечает
       twi_write_byte(RTC_STATUS_REG); //устанавливаем адрес записи
-      twi_write_byte(statReg & 0x7F); //отправляем настройку OSF
+      twi_write_byte(statReg & 0x7F); //очищаем флаг OSF и отправляем настройку
     }
     return 2; //выходим
   }
@@ -75,31 +75,33 @@ uint8_t rtcGetOSF(boolean mode) //проверка флага OSF
 boolean rtcSetSQW(void) //настройка SQW
 {
   if (!twi_requestFrom(RTC_ADDR, RTC_CONTROL_REG)) { //запрашиваем чтение данных
-    uint8_t ctrlReg = twi_read_byte(TWI_NACK); //выключаем INTCON и устанавливаем частоту 1Гц
+    uint8_t ctrlReg = twi_read_byte(TWI_NACK) & 0xE3; //выключаем INTCON и устанавливаем частоту 1Гц
 
     if (!twi_beginTransmission(RTC_ADDR)) { //отправляем данные
       twi_write_byte(RTC_CONTROL_REG); //устанавливаем адрес записи
-      twi_write_byte(ctrlReg & 0x20); //отправляем настройку SQW
+      twi_write_byte(ctrlReg); //отправляем настройку SQW
       return 0; //выходим
     }
   }
   return 1; //модуль RTC не отвечает
 }
-//-------------------------------Отключение вывода 32K-------------------------------------
-boolean rtcDisable32K(void) //отключение вывода 32K
+//----------------------------Настройка конфигурации чипа---------------------------------
+boolean rtcSetConfig(void) //настройка конфигурации чипа
 {
-  if (!twi_requestFrom(RTC_ADDR, RTC_STATUS_REG)) { //запрашиваем чтение данных
-    uint8_t ctrlReg = twi_read_byte(TWI_NACK); //выключаем 32K
+  if (!twi_requestFrom(RTC_ADDR, RTC_CONTROL_REG)) { //запрашиваем чтение данных
+    uint8_t ctrlReg = twi_read_byte(TWI_ACK) & 0x3C; //отключаем EOSC и BBSQW
+  uint8_t statReg = twi_read_byte(TWI_NACK) & 0x84; //отключаем 32K
 
     if (!twi_beginTransmission(RTC_ADDR)) { //отправляем данные
-      twi_write_byte(RTC_STATUS_REG); //устанавливаем адрес записи
-      twi_write_byte(ctrlReg & 0xF7); //отправляем настройку SQW
+      twi_write_byte(RTC_CONTROL_REG); //устанавливаем адрес записи
+      twi_write_byte(ctrlReg); //отправляем настройку control регистра
+      twi_write_byte(statReg); //отправляем настройку status регистра
       return 0; //выходим
     }
   }
   return 1; //модуль RTC не отвечает
 }
-//--------------------------------------Отправить время в RTC------------------------------------------
+//-------------------------------Отправить время в RTC------------------------------------
 boolean rtcSendTime(void) //отправить время в RTC
 {
   if (!twi_beginTransmission(RTC_ADDR)) { //отправляем данные
@@ -117,7 +119,7 @@ boolean rtcSendTime(void) //отправить время в RTC
   }
   return 1; //модуль RTC не отвечает
 }
-//------------------------------------Запрашиваем время из RTC-----------------------------------------
+//------------------------------Запрашиваем время из RTC------------------------------------
 uint8_t rtcGetTime(boolean mode) //запрашиваем время из RTC
 {
   uint8_t status = rtcGetOSF(mode); //проверка флага OSF
@@ -141,7 +143,7 @@ uint8_t rtcGetTime(boolean mode) //запрашиваем время из RTC
 
   return status; //возвращаем статус
 }
-//-------------------------------------Инициализируем модуль RTC------------------------------------------
+//-------------------------------Инициализируем модуль RTC------------------------------------
 uint8_t rtcInitTime(void) //инициализируем модуль RTC
 {
   static uint8_t attemptsRTC; //попытки инициализации модуля RTC
@@ -153,7 +155,7 @@ uint8_t rtcInitTime(void) //инициализируем модуль RTC
   if (attemptsRTC < 5) attemptsRTC++; //попытка запроса температуры
   else return 2; //иначе выходим
 
-  if (rtcDisable32K()) return 1; //отключение вывода 32K
+  if (rtcSetConfig()) return 1; //настройка конфигурации чипа
   if (rtcSetSQW()) return 1; //настройка SQW
   if (rtcReadAging()) return 1; //чтение коррекции хода
 

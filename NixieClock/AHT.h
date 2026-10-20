@@ -51,11 +51,11 @@ void readTempAHT(void) //чтение температуры/влажности
   }
 
   if (wireBeginTransmission(AHT10_ADDR, 1)) return; //запрашиваем чтение данных
-  wireRead(); //пропускаем статус
+  wireReadByte(); //пропускаем статус
 
-  uint32_t hum_raw = ((uint32_t)wireRead() << 16) | ((uint32_t)wireRead() << 8);
-  uint8_t data_raw = wireRead();
-  uint32_t temp_raw = ((uint32_t)(data_raw & 0x0F) << 16) | ((uint16_t)wireRead() << 8) | wireReadEndByte();
+  uint32_t hum_raw = ((uint32_t)wireReadByte() << 16) | ((uint32_t)wireReadByte() << 8);
+  uint8_t data_raw = wireReadByte();
+  uint32_t temp_raw = ((uint32_t)(data_raw & 0x0F) << 16) | ((uint16_t)wireReadByte() << 8) | wireReadEndByte();
   hum_raw = ((hum_raw | data_raw) >> 4);
 
   temp_raw = ((temp_raw * 2000) >> 20) - 500; //рассчитываем температуру

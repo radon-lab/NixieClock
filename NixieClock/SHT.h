@@ -68,7 +68,7 @@ void readTempSHT(void) //чтение температуры/влажности
           systemTask(); //обработка данных
           if (!_timer_ms[TMR_SENS]) return; //выходим если таймаут
         }
-        temp_raw = ((uint16_t)wireRead() << 8) | (wireRead() & 0xFC);
+        temp_raw = ((uint16_t)wireReadByte() << 8) | (wireReadByte() & 0xFC);
         wireReadEndByte(); //пропускаем контрольную сумму
 
         temp_raw = (uint16_t)(temp_raw * 0.0268) - 468; //рассчитываем температуру
@@ -82,7 +82,7 @@ void readTempSHT(void) //чтение температуры/влажности
           systemTask(); //обработка данных
           if (!_timer_ms[TMR_SENS]) return; //выходим если таймаут
         }
-        hum_raw = ((uint16_t)wireRead() << 8) | (wireRead() & 0xFC);
+        hum_raw = ((uint16_t)wireReadByte() << 8) | (wireReadByte() & 0xFC);
         wireReadEndByte(); //пропускаем контрольную сумму
 
         hum_raw = (uint16_t)(hum_raw * 0.0019) - 6; //рассчитываем влажность
@@ -101,9 +101,9 @@ void readTempSHT(void) //чтение температуры/влажности
           systemTask(); //обработка данных
           if (!_timer_ms[TMR_SENS]) return; //выходим если таймаут
         }
-        temp_raw = ((uint16_t)wireRead() << 8) | wireRead();
-        wireRead(); //пропускаем контрольную сумму
-        hum_raw = ((uint16_t)wireRead() << 8) | wireRead();
+        temp_raw = ((uint16_t)wireReadByte() << 8) | wireReadByte();
+        wireReadByte(); //пропускаем контрольную сумму
+        hum_raw = ((uint16_t)wireReadByte() << 8) | wireReadByte();
         wireReadEndByte(); //пропускаем контрольную сумму
 
         temp_raw = (uint16_t)(temp_raw * 0.0267) - 450;  //рассчитываем температуру

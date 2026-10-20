@@ -78,17 +78,17 @@ boolean readCalibrationBMP180(void) //чтение калибровок датч
 {
   if (wireRequestFrom(BMP180_ADDR, 0xAA)) return 0; //запрашиваем чтение данных, если нет ответа выходим
 
-  CalibrationBMP.AC_1 = ((wireRead() << 8) | wireRead()); //читаем
-  CalibrationBMP.AC_2 = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.AC_3 = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.AC_4 = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.AC_5 = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.AC_6 = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.B_1 = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.B_2 = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.MB = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.MC = ((wireRead() << 8) | wireRead());
-  CalibrationBMP.MD = ((wireRead() << 8) | wireReadEndByte());
+  CalibrationBMP.AC_1 = ((wireReadByte() << 8) | wireReadByte()); //читаем
+  CalibrationBMP.AC_2 = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.AC_3 = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.AC_4 = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.AC_5 = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.AC_6 = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.B_1 = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.B_2 = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.MB = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.MC = ((wireReadByte() << 8) | wireReadByte());
+  CalibrationBMP.MD = ((wireReadByte() << 8) | wireReadEndByte());
 
   return 1;
 }
@@ -97,28 +97,28 @@ boolean readCalibrationBME280(void) //чтение калибровок датч
 {
   if (wireRequestFrom(BME280_ADDR, 0x88)) return 0; //запрашиваем чтение данных, если нет ответа выходим
 
-  CalibrationBME.TEMP_1 = (wireRead() | (wireRead() << 8)); //читаем
-  CalibrationBME.TEMP_2 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.TEMP_3 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_1 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_2 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_3 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_4 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_5 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_6 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_7 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_8 = (wireRead() | (wireRead() << 8));
-  CalibrationBME.PRESS_9 = (wireRead() | (wireRead() << 8));
+  CalibrationBME.TEMP_1 = (wireReadByte() | (wireReadByte() << 8)); //читаем
+  CalibrationBME.TEMP_2 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.TEMP_3 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_1 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_2 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_3 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_4 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_5 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_6 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_7 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_8 = (wireReadByte() | (wireReadByte() << 8));
+  CalibrationBME.PRESS_9 = (wireReadByte() | (wireReadByte() << 8));
   CalibrationBME.HUM_1 = wireReadEndByte();
 
   if (wireRequestFrom(BME280_ADDR, 0xE1)) return 0; //запрашиваем чтение данных, если нет ответа выходим
 
-  CalibrationBME.HUM_2 = (wireRead() | (wireRead() << 8)); //читаем
-  CalibrationBME.HUM_3 = wireRead();
-  CalibrationBME.HUM_4 = (wireRead() << 4);
-  uint8_t interVal = wireRead();
+  CalibrationBME.HUM_2 = (wireReadByte() | (wireReadByte() << 8)); //читаем
+  CalibrationBME.HUM_3 = wireReadByte();
+  CalibrationBME.HUM_4 = (wireReadByte() << 4);
+  uint8_t interVal = wireReadByte();
   CalibrationBME.HUM_4 |= (interVal & 0x0F);
-  CalibrationBME.HUM_5 = (((interVal & 0xF0) >> 4) | (wireRead() << 4));
+  CalibrationBME.HUM_5 = (((interVal & 0xF0) >> 4) | (wireReadByte() << 4));
   CalibrationBME.HUM_6 = wireReadEndByte();
 
   return 1;
@@ -167,7 +167,7 @@ void readTempBME(void) //чтение температуры/влажности/
         }
 
         if (wireRequestFrom(BMP180_ADDR, BMP180_DATA_OUT_REG)) return; //запрашиваем чтение данных, если нет ответа выходим
-        temp_raw = (((uint16_t)wireRead() << 8) | wireReadEndByte());
+        temp_raw = (((uint16_t)wireReadByte() << 8) | wireReadEndByte());
 
         _timer_ms[TMR_SENS] = BME_CHECK_TIMEOUT; //установили таймаут
 
@@ -180,7 +180,7 @@ void readTempBME(void) //чтение температуры/влажности/
         }
 
         if (wireRequestFrom(BMP180_ADDR, BMP180_DATA_OUT_REG)) return; //запрашиваем чтение данных, если нет ответа выходим
-        press_raw = (((uint32_t)wireRead() << 16) | ((uint32_t)wireRead() << 8) | wireReadEndByte());
+        press_raw = (((uint32_t)wireReadByte() << 16) | ((uint32_t)wireReadByte() << 8) | wireReadEndByte());
         press_raw >>= (8 - BMP180_OVERSAMP);
 
         int32_t temp_val_1 = ((int32_t)(temp_raw - CalibrationBMP.AC_6) * CalibrationBMP.AC_5) >> 15;
@@ -222,9 +222,9 @@ void readTempBME(void) //чтение температуры/влажности/
         }
         if (wireRequestFrom(BME280_ADDR, BME280_DATA_OUT_REG)) return; //запрашиваем чтение данных, если нет ответа выходим
 
-        uint32_t press_raw = (((uint32_t)wireRead() << 16) | ((uint32_t)wireRead() << 8) | (uint32_t)wireRead()) >> 4; //читаем 24-х битное значение ацп давления
-        int32_t temp_raw = (((uint32_t)wireRead() << 16) | ((uint32_t)wireRead() << 8) | (uint32_t)wireRead()) >> 4; //читаем 24-х битное значение ацп температуры
-        int32_t hum_raw = ((uint16_t)wireRead() << 8) | (uint16_t)wireReadEndByte(); //читаем 16-и битное значение ацп влажности
+        uint32_t press_raw = (((uint32_t)wireReadByte() << 16) | ((uint32_t)wireReadByte() << 8) | (uint32_t)wireReadByte()) >> 4; //читаем 24-х битное значение ацп давления
+        int32_t temp_raw = (((uint32_t)wireReadByte() << 16) | ((uint32_t)wireReadByte() << 8) | (uint32_t)wireReadByte()) >> 4; //читаем 24-х битное значение ацп температуры
+        int32_t hum_raw = ((uint16_t)wireReadByte() << 8) | (uint16_t)wireReadEndByte(); //читаем 16-и битное значение ацп влажности
 
         int32_t temp_val_1 = ((((temp_raw >> 3) - ((int32_t)CalibrationBME.TEMP_1 << 1))) * ((int32_t)CalibrationBME.TEMP_2)) >> 11;
         int32_t temp_val_2 = (((((temp_raw >> 4) - ((int32_t)CalibrationBME.TEMP_1)) * ((temp_raw >> 4) - ((int32_t)CalibrationBME.TEMP_1))) >> 12) * ((int32_t)CalibrationBME.TEMP_3)) >> 14;
