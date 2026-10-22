@@ -69,8 +69,8 @@ struct CalibrationDataBME280 {
 void writeREG(uint8_t _addr, uint8_t _reg, uint8_t _data) //Запись одного байта
 {
   if (wireBeginTransmission(_addr)) return; //начало передачи
-  wireWrite(_reg); //устанавливаем адрес записи
-  wireWrite(_data); //записываем байт
+  wireWriteByte(_reg); //устанавливаем адрес записи
+  wireWriteByte(_data); //записываем байт
   wireEndTransmission(); //конец передачи
 }
 //--------------------------------------Чтение калибровок датчика------------------------------------------

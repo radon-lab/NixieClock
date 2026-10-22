@@ -25,28 +25,28 @@ void readTempSHT(void) //чтение температуры/влажности
 #if SENS_SHT_ENABLE == 1
     if (!wireBeginTransmission(SHT20_ADDR)) { //если SHT20
       typeSHT = SHT20_ADDR; //установлили тип датчика
-      wireWrite(SHT20_WRITE_REG); //устанавливаем адрес записи
-      wireWrite(0xC1); //записываем настройку
+      wireWriteByte(SHT20_WRITE_REG); //устанавливаем адрес записи
+      wireWriteByte(0xC1); //записываем настройку
       wireEndTransmission(); //остановка шины wire
     }
 #elif SENS_SHT_ENABLE == 2
     if (!wireBeginTransmission(SHT30_ADDR)) { //если SHT30
       typeSHT = SHT30_ADDR; //установлили тип датчика
-      wireWrite(0x30); //записываем настройку
-      wireWrite(0x66); //записываем настройку
+      wireWriteByte(0x30); //записываем настройку
+      wireWriteByte(0x66); //записываем настройку
       wireEndTransmission(); //остановка шины wire
     }
 #else
     if (!wireBeginTransmission(SHT20_ADDR)) { //если SHT20
       typeSHT = SHT20_ADDR; //установлили тип датчика
-      wireWrite(SHT20_WRITE_REG); //устанавливаем адрес записи
-      wireWrite(0xC1); //записываем настройку
+      wireWriteByte(SHT20_WRITE_REG); //устанавливаем адрес записи
+      wireWriteByte(0xC1); //записываем настройку
       wireEndTransmission(); //остановка шины wire
     }
     else if (!wireBeginTransmission(SHT30_ADDR)) { //если SHT30
       typeSHT = SHT30_ADDR; //установлили тип датчика
-      wireWrite(0x30); //записываем настройку
-      wireWrite(0x66); //записываем настройку
+      wireWriteByte(0x30); //записываем настройку
+      wireWriteByte(0x66); //записываем настройку
       wireEndTransmission(); //остановка шины wire
     }
 #endif
@@ -60,7 +60,7 @@ void readTempSHT(void) //чтение температуры/влажности
 #if (SENS_SHT_ENABLE == 1) || (SENS_SHT_ENABLE != 2)
     case SHT20_ADDR: {
         if (wireBeginTransmission(SHT20_ADDR)) return; //начало передачи
-        wireWrite(SHT20_READ_TEMP); //устанавливаем адрес записи
+        wireWriteByte(SHT20_READ_TEMP); //устанавливаем адрес записи
         wireEndTransmission(); //остановка шины wire
 
         _timer_ms[TMR_SENS] = SHT20_TEMP_TIME; //установили таймер
@@ -74,7 +74,7 @@ void readTempSHT(void) //чтение температуры/влажности
         temp_raw = (uint16_t)(temp_raw * 0.0268) - 468; //рассчитываем температуру
 
         if (wireBeginTransmission(SHT20_ADDR)) return; //начало передачи
-        wireWrite(SHT20_READ_HUM); //устанавливаем адрес записи
+        wireWriteByte(SHT20_READ_HUM); //устанавливаем адрес записи
         wireEndTransmission(); //остановка шины wire
 
         _timer_ms[TMR_SENS] = SHT20_HUM_TIME; //установили таймер
@@ -92,8 +92,8 @@ void readTempSHT(void) //чтение температуры/влажности
 #if (SENS_SHT_ENABLE == 2) || (SENS_SHT_ENABLE != 1)
     case SHT30_ADDR: {
         if (wireBeginTransmission(SHT30_ADDR)) return; //начало передачи
-        wireWrite(SHT30_READ_DATA); //устанавливаем адрес записи
-        wireWrite(SHT30_RESOLUTION); //записываем настройку
+        wireWriteByte(SHT30_READ_DATA); //устанавливаем адрес записи
+        wireWriteByte(SHT30_RESOLUTION); //записываем настройку
         wireEndTransmission(); //остановка шины wire
 
         _timer_ms[TMR_SENS] = SHT30_MEAS_TIME; //установили таймер

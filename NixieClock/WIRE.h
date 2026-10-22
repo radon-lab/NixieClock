@@ -94,7 +94,7 @@ void wireEnd(void) //остановка шины wire
   wire_state = false; //сбросили флаг готовности шины
 }
 //---------------------------------------Отправка байта------------------------------------------------
-boolean wireWrite(uint8_t data) //отправка байта
+boolean wireWriteByte(uint8_t data) //отправка байта
 {
   if (!wire_state) return 1; //возвращаем ошибку
   TWDR = data; //записываем данные в регистр
@@ -123,14 +123,14 @@ uint8_t wireReadEndByte(void) //чтение последнего байта
 boolean wireBeginTransmission(uint8_t addr, boolean rw) //запуск передачи
 {
   if (wireStart()) return 1; //запуск шины wire
-  if (wireWrite((addr << 0x01) | rw)) return 1; //отправка устройству адреса с битом read/write
+  if (wireWriteByte((addr << 0x01) | rw)) return 1; //отправка устройству адреса с битом read/write
   return 0;
 }
 //--------------------------------------Запрос чтения данных------------------------------------------
 boolean wireRequestFrom(uint8_t addr, uint8_t reg) //запрос чтения данных
 {
   if (wireBeginTransmission(addr)) return 1; //отправка устройству адреса с битом write
-  wireWrite(reg); //отправка устройству начального адреса чтения
+  wireWriteByte(reg); //отправка устройству начального адреса чтения
   if (wireBeginTransmission(addr, 0x01)) return 1; //отправка устройству адреса с битом read
   return 0; //возвращаем готовность к чтению данных
 }

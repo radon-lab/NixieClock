@@ -33,9 +33,9 @@ boolean readRegRDA(uint8_t _reg)
 void writeRegRDA(uint8_t _reg)
 {
   if (wireBeginTransmission(RDA_ADDR)) return; //начало передачи
-  wireWrite(_reg); //устанавливаем адрес записи
-  wireWrite(rda.highReg); //отправляем старший байт
-  wireWrite(rda.lowReg); //отправляем младший байт
+  wireWriteByte(_reg); //устанавливаем адрес записи
+  wireWriteByte(rda.highReg); //отправляем старший байт
+  wireWriteByte(rda.lowReg); //отправляем младший байт
   wireEndTransmission(); //конец передачи
 }
 //-------------------------------Получить статус настройки на радиостанцию------------------------------------

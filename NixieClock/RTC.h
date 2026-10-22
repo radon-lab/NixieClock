@@ -3,6 +3,12 @@
 #define RTC_CHECK_OSF 0x00 //проверить флаг OSF
 #define RTC_CLEAR_OSF 0x01 //проверить и очистить флаг OSF
 
+#define RTC_TIME_REG 0x00 //регистр времени
+#define RTC_CONTROL_REG 0x0E //регистр управления
+#define RTC_STATUS_REG 0x0F //регистр состояния
+#define RTC_AGING_REG 0x10 //регистр старения
+#define RTC_TEMP_REG 0x11 //регистр температуры
+
 //структура времени
 struct time {
   uint8_t s = 0; //секунды
@@ -55,7 +61,7 @@ uint8_t packREG(uint8_t data) //запаковка регистра
 //-------------------------------Чтение коррекции хода-------------------------------------
 boolean rtcReadAging(int8_t* data) //чтение коррекции хода
 {
-  if (wireRequestFrom(RTC_ADDR, 0x10)) return 0; //запрашиваем чтение данных, если нет ответа выходим
+  if (wireRequestFrom(RTC_ADDR, RTC_AGING_REG)) return 0; //запрашиваем чтение данных, если нет ответа выходим
   *data = wireReadEndByte(); //записываем результат
   return 1; //выходим
 }
@@ -63,14 +69,14 @@ boolean rtcReadAging(int8_t* data) //чтение коррекции хода
 void rtcWriteAging(int8_t data) //запись коррекции хода
 {
   if (wireBeginTransmission(RTC_ADDR)) return; //начало передачи
-  wireWrite(0x10); //устанавливаем адрес записи
-  wireWrite(data); //записываем коррекцию хода
+  wireWriteByte(RTC_AGING_REG); //устанавливаем адрес записи
+  wireWriteByte(data); //записываем коррекцию хода
   wireEndTransmission(); //остановка шины wire
 }
 //--------------------------------Проверка флага OSF--------------------------------------
 boolean rtcGetOSF(boolean mode) //проверка флага OSF
 {
-  if (wireRequestFrom(RTC_ADDR, 0x0F)) { //запрашиваем чтение данных, если нет ответа то
+  if (wireRequestFrom(RTC_ADDR, RTC_STATUS_REG)) { //запрашиваем чтение данных, если нет ответа то
     SET_ERROR(ERROR_WIRE_RTC); //устанавливаем ошибку модуля RTC
     return 1; //выходим
   }
@@ -80,8 +86,8 @@ boolean rtcGetOSF(boolean mode) //проверка флага OSF
     if (mode) { //если нужно очистить флаг OSF
       if (wireBeginTransmission(RTC_ADDR)) SET_ERROR(ERROR_WIRE_RTC); //устанавливаем ошибку модуля RTC
       else { //иначе отправляем данные
-        wireWrite(0x0F); //устанавливаем адрес записи
-        wireWrite(statReg & 0x7F); //очищаем флаг OSF и отправляем настройку
+        wireWriteByte(RTC_STATUS_REG); //устанавливаем адрес записи
+        wireWriteByte(statReg & 0x7F); //очищаем флаг OSF и отправляем настройку
         wireEndTransmission(); //конец передачи
       }
     }
@@ -93,7 +99,7 @@ boolean rtcGetOSF(boolean mode) //проверка флага OSF
 //-----------------------------------Настройка SQW-----------------------------------------
 boolean rtcSetSQW(void) //настройка SQW
 {
-  if (wireRequestFrom(RTC_ADDR, 0x0E)) { //запрашиваем чтение данных, если нет ответа то
+  if (wireRequestFrom(RTC_ADDR, RTC_CONTROL_REG)) { //запрашиваем чтение данных, если нет ответа то
     SET_ERROR(ERROR_WIRE_RTC); //устанавливаем ошибку модуля RTC
     return 0; //выходим
   }
@@ -101,8 +107,8 @@ boolean rtcSetSQW(void) //настройка SQW
 
   if (wireBeginTransmission(RTC_ADDR)) SET_ERROR(ERROR_WIRE_RTC); //устанавливаем ошибку модуля RTC
   else { //иначе отправляем данные
-    wireWrite(0x0E); //устанавливаем адрес записи
-    wireWrite(ctrlReg); //отправляем настройку SQW
+    wireWriteByte(RTC_CONTROL_REG); //устанавливаем адрес записи
+    wireWriteByte(ctrlReg); //отправляем настройку SQW
     wireEndTransmission(); //конец передачи
     return 1; //выходим
   }
@@ -111,7 +117,7 @@ boolean rtcSetSQW(void) //настройка SQW
 //----------------------------Настройка конфигурации чипа---------------------------------
 boolean rtcSetConfig(void) //настройка конфигурации чипа
 {
-  if (wireRequestFrom(RTC_ADDR, 0x0E)) { //запрашиваем чтение данных, если нет ответа то
+  if (wireRequestFrom(RTC_ADDR, RTC_CONTROL_REG)) { //запрашиваем чтение данных, если нет ответа то
     SET_ERROR(ERROR_WIRE_RTC); //устанавливаем ошибку модуля RTC
     return 0; //выходим
   }
@@ -120,9 +126,9 @@ boolean rtcSetConfig(void) //настройка конфигурации чип�
 
   if (wireBeginTransmission(RTC_ADDR)) SET_ERROR(ERROR_WIRE_RTC); //устанавливаем ошибку модуля RTC
   else { //иначе отправляем данные
-    wireWrite(0x0E); //устанавливаем адрес записи
-    wireWrite(ctrlReg); //отправляем настройку control регистра
-    wireWrite(statReg); //отправляем настройку status регистра
+    wireWriteByte(RTC_CONTROL_REG); //устанавливаем адрес записи
+    wireWriteByte(ctrlReg); //отправляем настройку control регистра
+    wireWriteByte(statReg); //отправляем настройку status регистра
     wireEndTransmission(); //конец передачи
     return 1; //выходим
   }
@@ -131,7 +137,7 @@ boolean rtcSetConfig(void) //настройка конфигурации чип�
 //-------------------------------Чтение температуры-------------------------------------
 boolean rtcReadTemp(void) //чтение температуры
 {
-  if (wireRequestFrom(RTC_ADDR, 0x11)) return 0; //запрашиваем чтение данных, если нет ответа выходим
+  if (wireRequestFrom(RTC_ADDR, RTC_TEMP_REG)) return 0; //запрашиваем чтение данных, если нет ответа выходим
   uint16_t temp = (((uint16_t)wireReadByte() << 2 | wireReadEndByte() >> 6) * 10) >> 2;
   sens.temp = (temp > 850) ? 0 : temp;
   sens.press = 0; //сбросили давление
@@ -144,14 +150,14 @@ void rtcSendTime(void) //отправить время в RTC
   RTC.DW = getWeekDay(RTC.YY, RTC.MM, RTC.DD); //получаем день недели
   if (wireBeginTransmission(RTC_ADDR)) SET_ERROR(ERROR_WIRE_RTC); //устанавливаем ошибку модуля RTC
   else { //иначе отправляем данные
-    wireWrite(0x00); //устанавливаем адрес записи
-    wireWrite(packREG(RTC.s)); //отправляем секунды
-    wireWrite(packREG(RTC.m)); //отправляем минуты
-    wireWrite(packREG(RTC.h)); //отправляем часы
-    wireWrite(0); //пропускаем день недели
-    wireWrite(packREG(RTC.DD)); //отправляем дату
-    wireWrite(packREG(RTC.MM)); //отправляем месяц
-    wireWrite(packREG(RTC.YY - 2000)); //отправляем год
+    wireWriteByte(RTC_TIME_REG); //устанавливаем адрес записи
+    wireWriteByte(packREG(RTC.s)); //отправляем секунды
+    wireWriteByte(packREG(RTC.m)); //отправляем минуты
+    wireWriteByte(packREG(RTC.h)); //отправляем часы
+    wireWriteByte(0); //пропускаем день недели
+    wireWriteByte(packREG(RTC.DD)); //отправляем дату
+    wireWriteByte(packREG(RTC.MM)); //отправляем месяц
+    wireWriteByte(packREG(RTC.YY - 2000)); //отправляем год
     wireEndTransmission(); //конец передачи
   }
 }
@@ -159,7 +165,7 @@ void rtcSendTime(void) //отправить время в RTC
 boolean rtcGetTime(boolean mode) //запрашиваем время из RTC
 {
   if (!rtcGetOSF(mode)) { //проверка флага OSF
-    if (wireRequestFrom(RTC_ADDR, 0x00)) { //запрашиваем чтение данных, если нет ответа выходим
+    if (wireRequestFrom(RTC_ADDR, RTC_TIME_REG)) { //запрашиваем чтение данных, если нет ответа выходим
       SET_ERROR(ERROR_WIRE_RTC); //устанавливаем ошибку модуля RTC
       return 0; //выходим
     }

@@ -19,9 +19,9 @@ void readTempAHT(void) //чтение температуры/влажности
 
   if (!typeAHT) { //если датчик не определен
     if (!wireBeginTransmission(AHT10_ADDR)) { //если AHT10
-      wireWrite(AHT10_CALIBRATE_START); //начинаем калибровку для AHT10
-      wireWrite(AHT10_CALIBRATE_DATA); //записываем настройку
-      wireWrite(AHT10_NOP_DATA); //записываем настройку
+      wireWriteByte(AHT10_CALIBRATE_START); //начинаем калибровку для AHT10
+      wireWriteByte(AHT10_CALIBRATE_DATA); //записываем настройку
+      wireWriteByte(AHT10_NOP_DATA); //записываем настройку
       wireEndTransmission(); //остановка шины wire
 
       _timer_ms[TMR_SENS] = AHT10_CALIBRATE_TIME; //установили таймер
@@ -37,9 +37,9 @@ void readTempAHT(void) //чтение температуры/влажности
   }
 
   if (wireBeginTransmission(AHT10_ADDR)) return; //начало передачи
-  wireWrite(AHT10_MEASURE_START); //записываем настройку
-  wireWrite(AHT10_MEASURE_DATA); //записываем настройку
-  wireWrite(AHT10_NOP_DATA); //записываем настройку
+  wireWriteByte(AHT10_MEASURE_START); //записываем настройку
+  wireWriteByte(AHT10_MEASURE_DATA); //записываем настройку
+  wireWriteByte(AHT10_NOP_DATA); //записываем настройку
   wireEndTransmission(); //остановка шины wire
 
   _timer_ms[TMR_SENS] = AHT10_MEASURE_TIME; //установили таймер
